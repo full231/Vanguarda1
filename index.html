@@ -339,11 +339,17 @@
       padding: clamp(9px, 2vh, 12px) clamp(16px, 4vw, 22px);
       font-size: clamp(0.82rem, 2.2vw, 0.95rem);
       font-weight: 700;
-      transition: transform 0.12s ease, filter 0.15s ease;
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
     }
 
     button.action:hover { filter: brightness(1.08); }
     button.action:active { transform: scale(0.97); }
+    button.action.pad-focus {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.45);
+      transform: translateY(-1px);
+    }
 
     .btn-primary {
       background: linear-gradient(135deg, var(--cyan), #3b82f6);
@@ -405,14 +411,14 @@
         <div class="label">Recorde</div>
         <div class="value" id="bestEl">0</div>
       </div>
-      <button class="pause-btn" id="hudPauseBtn" title="Pausar (P / Esc)">⏸</button>
+      <button class="pause-btn" id="hudPauseBtn" title="Pausar (P / Esc / Start)">⏸</button>
     </div>
 
     <div class="status-strip">
       <div class="buffs-group" id="buffsBar"></div>
       <div class="action-pills">
         <button class="pill-btn" id="autoFireBtn" type="button" title="Alternar disparo contínuo">🔫 Auto: Off</button>
-        <button class="dash-btn" id="dashBtn" type="button" title="Dash (Espaço ou 2x Toque)">⚡ Dash Pronto</button>
+        <button class="dash-btn" id="dashBtn" type="button" title="Dash (Espaço / 2x Toque / B-Círculo)">⚡ Dash Pronto</button>
       </div>
     </div>
 
@@ -442,9 +448,9 @@
     </div>
 
     <div class="controls-hint">
-      <span>Mover: <strong>← →</strong> / <strong>A D</strong> / Arrastar</span>
-      <span>Atirar: <strong>Clique</strong> / <strong>Z</strong> / <strong>Enter</strong></span>
-      <span>Dash: <strong>Espaço</strong> / <strong>2x Toque</strong></span>
+      <span>Mover: <strong>← →</strong> / <strong>A D</strong> / Analógico / Arrastar</span>
+      <span>Atirar: <strong>Clique</strong> / <strong>Z</strong> / <strong>A-X / R</strong></span>
+      <span>Dash: <strong>Espaço</strong> / <strong>B-○</strong> / <strong>2x Toque</strong></span>
     </div>
   </div>
 
@@ -479,7 +485,8 @@
         fireInterval: 0.17,
         bulletSpeed: 760,
         tripleWeaponDuration: 7.0,
-        laserWeaponDuration: 5.5
+        laserWeaponDuration: 5.5,
+        gamepadDeadzone: 0.18
       };
 
       const DOM = {
@@ -574,6 +581,9 @@
         paused: false,
         autoFire: false,
         pointerFiring: false,
+        gamepadFiring: false,
+        gamepadConnected: false,
+        gamepadName: "",
         score: 0,
         stage: 1,
         lives: CONFIG.startingLives,
@@ -634,6 +644,11 @@
       };
 
       const keys = { left: false, right: false, fire: false };
+      const padState = {
+        axisX: 0,
+        prevButtons: []
+      };
+      let overlayFocusIdx = 0;
       let lastTapTime = 0;
       let bugs = [];
       let bullets = [];
@@ -652,7 +667,157 @@
       }));
 
       // =========================================================
-      // 4. GERENCIAMENTO DE FASES, BOSS FINAL, PARTIDA E UI
+      // 4. SUPORTE A JOYSTICK / GAMEPAD (USB, XBOX, PLAYSTATION)
+      // =========================================================
+      function getActiveGamepad() {
+        if (typeof navigator === "undefined" || !navigator.getGamepads) return null;
+        const pads = navigator.getGamepads();
+        if (!pads) return null;
+        for (let i = 0; i < pads.length; i++) {
+          const gp = pads[i];
+          if (gp && gp.connected) {
+            return gp;
+          }
+        }
+        return null;
+      }
+
+      function isButtonPressed(gp, index, analogThreshold = 0.5) {
+        const btn = gp.buttons && gp.buttons[index];
+        if (!btn) return false;
+        return Boolean(btn.pressed || (typeof btn.value === "number" && btn.value >= analogThreshold));
+      }
+
+      function applyDeadzone(val, dz = CONFIG.gamepadDeadzone) {
+        if (Math.abs(val) <= dz) return 0;
+        const sign = Math.sign(val);
+        return sign * ((Math.abs(val) - dz) / (1 - dz));
+      }
+
+      function syncOverlayPadFocus(delta = 0) {
+        const buttons = [DOM.startBtn, DOM.soundBtn];
+        if (delta !== 0) {
+          overlayFocusIdx = (overlayFocusIdx + delta + buttons.length) % buttons.length;
+        }
+        buttons.forEach((btn, idx) => {
+          btn.classList.toggle("pad-focus", state.gamepadConnected && idx === overlayFocusIdx);
+        });
+      }
+
+      function activateFocusedOverlayButton() {
+        const buttons = [DOM.startBtn, DOM.soundBtn];
+        const target = buttons[overlayFocusIdx] || DOM.startBtn;
+        target.click();
+      }
+
+      function pollGamepad(now) {
+        const gp = getActiveGamepad();
+        const wasConnected = state.gamepadConnected;
+        state.gamepadConnected = Boolean(gp);
+
+        if (gp) {
+          state.gamepadName = gp.id || "Controle";
+          if (!wasConnected) {
+            AudioSystem.unlock();
+            overlayFocusIdx = 0;
+          }
+        } else if (wasConnected) {
+          state.gamepadFiring = false;
+          padState.axisX = 0;
+          padState.prevButtons = [];
+        }
+
+        if (wasConnected !== state.gamepadConnected) {
+          syncOverlayPadFocus(0);
+          updateHud();
+        }
+
+        if (!gp) {
+          state.gamepadFiring = false;
+          padState.axisX = 0;
+          return;
+        }
+
+        const rawAxisX = (gp.axes && gp.axes.length > 0) ? gp.axes[0] : 0;
+        const dpadLeft = isButtonPressed(gp, 14);
+        const dpadRight = isButtonPressed(gp, 15);
+        const dpadX = (dpadRight ? 1 : 0) - (dpadLeft ? 1 : 0);
+        const stickX = applyDeadzone(rawAxisX);
+        padState.axisX = dpadX !== 0 ? dpadX : Math.max(-1, Math.min(1, stickX));
+
+        const len = gp.buttons ? gp.buttons.length : 0;
+        const justPressed = (idx) => {
+          const cur = isButtonPressed(gp, idx);
+          const prev = Boolean(padState.prevButtons[idx]);
+          return cur && !prev;
+        };
+
+        const overlayVisible = !DOM.overlay.classList.contains("hidden");
+
+        if (overlayVisible) {
+          state.gamepadFiring = false;
+          const navLeft = justPressed(14) || justPressed(12);
+          const navRight = justPressed(15) || justPressed(13);
+          if (navLeft) syncOverlayPadFocus(-1);
+          if (navRight) syncOverlayPadFocus(1);
+
+          if (justPressed(0) || justPressed(2)) {
+            activateFocusedOverlayButton();
+          } else if (justPressed(9) && state.running && state.paused) {
+            togglePause(false);
+          } else if (justPressed(9) && !state.running) {
+            resetGame();
+            state.lastTime = now || performance.now();
+            requestAnimationFrame(loop);
+          }
+        } else {
+          // Controles em jogo (mapeamento padrão W3C / Xbox / PS / genérico)
+          // 0: A/X, 1: B/O, 2: X/Quadrado, 3: Y/Triângulo, 4: LB/L1, 5: RB/R1, 6: LT/L2, 7: RT/R2, 8: Select/Share, 9: Start/Options
+          state.gamepadFiring =
+            isButtonPressed(gp, 0) ||
+            isButtonPressed(gp, 2) ||
+            isButtonPressed(gp, 3) ||
+            isButtonPressed(gp, 4) ||
+            isButtonPressed(gp, 5) ||
+            isButtonPressed(gp, 6, 0.25) ||
+            isButtonPressed(gp, 7, 0.25);
+
+          if (state.gamepadFiring) {
+            AudioSystem.unlock();
+          }
+
+          if (justPressed(1)) {
+            const dir = padState.axisX !== 0 ? Math.sign(padState.axisX) : 0;
+            triggerDash(dir);
+          }
+
+          if (justPressed(8)) {
+            state.autoFire = !state.autoFire;
+            updateHud();
+          }
+
+          if (justPressed(9)) {
+            togglePause();
+          }
+        }
+
+        const nextPrev = [];
+        for (let i = 0; i < len; i++) {
+          nextPrev[i] = isButtonPressed(gp, i);
+        }
+        padState.prevButtons = nextPrev;
+      }
+
+      window.addEventListener("gamepadconnected", () => {
+        pollGamepad(performance.now());
+      });
+
+      window.addEventListener("gamepaddisconnected", () => {
+        pollGamepad(performance.now());
+      });
+
+      // =========================================================
+      // 5. GERENCIAMENTO DE FASES, BOSS FINAL, PARTIDA E UI
       // =========================================================
       function setupBossStage() {
         boss.active = true;
@@ -750,6 +915,7 @@
       function finishCampaignVictory() {
         state.running = false;
         state.pointerFiring = false;
+        state.gamepadFiring = false;
         boss.active = false;
         const finalScore = Math.floor(state.score);
         if (finalScore > bestScore) {
@@ -767,7 +933,9 @@
           Insetos: <strong>${state.bugsEliminated}</strong> • Núcleos: <strong>${state.orbsCollected}</strong> • Marcos: <strong>${state.milestonesUnlocked.size}</strong>
         `;
         DOM.startBtn.textContent = "Jogar Novamente";
+        overlayFocusIdx = 0;
         DOM.overlay.classList.remove("hidden");
+        syncOverlayPadFocus(0);
       }
 
       function advanceStage() {
@@ -843,6 +1011,7 @@
         if (!dir) {
           if (keys.left && !keys.right) dir = -1;
           else if (keys.right && !keys.left) dir = 1;
+          else if (Math.abs(padState.axisX) > 0.15) dir = Math.sign(padState.axisX);
           else if (player.targetX !== null) {
             dir = player.targetX >= player.x ? 1 : -1;
           } else {
@@ -895,7 +1064,7 @@
       }
 
       function isPlayerFiring() {
-        return state.autoFire || state.pointerFiring || keys.fire;
+        return state.autoFire || state.pointerFiring || keys.fire || state.gamepadFiring;
       }
 
       function triggerPulseWave(x, y) {
@@ -980,6 +1149,7 @@
       function gameOver() {
         state.running = false;
         state.pointerFiring = false;
+        state.gamepadFiring = false;
         state.shake = 16;
         spawnBurst(player.x, player.y, "#f43f5e", 28);
         AudioSystem.play(180, 0.4, "sawtooth", 0.11, 55);
@@ -1000,7 +1170,9 @@
           Insetos: <strong>${state.bugsEliminated}</strong> • Núcleos: <strong>${state.orbsCollected}</strong> • Marcos: <strong>${state.milestonesUnlocked.size}</strong>
         `;
         DOM.startBtn.textContent = "Jogar Novamente";
+        overlayFocusIdx = 0;
         DOM.overlay.classList.remove("hidden");
+        syncOverlayPadFocus(0);
       }
 
       function togglePause(forcePause = null) {
@@ -1010,13 +1182,16 @@
 
         state.paused = nextPaused;
         state.pointerFiring = false;
+        state.gamepadFiring = false;
         if (state.paused) {
           DOM.badgeEl.textContent = "Pausado";
           DOM.titleEl.textContent = "Missão Pausada";
           DOM.descEl.textContent = "Respire fundo e continue quando estiver pronto.";
           DOM.startBtn.textContent = "Continuar";
           DOM.hudPauseBtn.textContent = "▶";
+          overlayFocusIdx = 0;
           DOM.overlay.classList.remove("hidden");
+          syncOverlayPadFocus(0);
         } else {
           DOM.overlay.classList.add("hidden");
           DOM.hudPauseBtn.textContent = "⏸";
@@ -1043,6 +1218,9 @@
         DOM.autoFireBtn.textContent = state.autoFire ? "🔫 Auto: On" : "🔫 Auto: Off";
 
         const pills = [];
+        if (state.gamepadConnected) {
+          pills.push(`<span class="buff-pill" style="color:#22d3ee;border-color:rgba(34,211,238,0.4)">🎮 Controle</span>`);
+        }
         if (boss.active) {
           pills.push(`<span class="buff-pill" style="color:#f43f5e;border-color:rgba(244,63,94,0.45)">👑 Boss HP ${Math.max(0, boss.hp)}</span>`);
         } else if (state.stageOverheated) {
@@ -1074,7 +1252,7 @@
       }
 
       // =========================================================
-      // 5. INSETOS E BOSS FINAL
+      // 6. INSETOS E BOSS FINAL
       // =========================================================
       function getBugPalette(kind) {
         if (kind === "beetle") {
@@ -1325,7 +1503,7 @@
       }
 
       // =========================================================
-      // 6. ATUALIZAÇÃO DE FÍSICA E REGRAS (UPDATE)
+      // 7. ATUALIZAÇÃO DE FÍSICA E REGRAS (UPDATE)
       // =========================================================
       function update(dt) {
         state.score += dt * 8 * state.combo;
@@ -1389,6 +1567,9 @@
           if (moveDir !== 0) {
             player.targetX = null;
             player.x += moveDir * player.speed * dt;
+          } else if (Math.abs(padState.axisX) > 0) {
+            player.targetX = null;
+            player.x += padState.axisX * player.speed * dt;
           } else if (player.targetX !== null) {
             const diff = player.targetX - player.x;
             player.x += diff * Math.min(1, dt * 18);
@@ -1756,7 +1937,7 @@
       }
 
       // =========================================================
-      // 7. RENDERIZAÇÃO (DRAW)
+      // 8. RENDERIZAÇÃO (DRAW)
       // =========================================================
       function drawBackground() {
         ctx.fillStyle = boss.active ? "#180814" : state.stageOverheated ? "#160a14" : "#090f1d";
@@ -2050,7 +2231,6 @@
         ctx.strokeStyle = color;
         ctx.lineWidth = 2;
 
-        // 3 pares de patas articuladas em silhueta
         for (let l = 0; l < 3; l++) {
           const oy = -5 + l * 6.5;
           ctx.beginPath();
@@ -2061,7 +2241,6 @@
           ctx.stroke();
         }
 
-        // Pinças frontais
         ctx.beginPath();
         ctx.moveTo(-5, -13);
         ctx.lineTo(-2.5, -23);
@@ -2071,7 +2250,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Carapaça oval do escaravelho
         ctx.beginPath();
         ctx.ellipse(0, 1.5, 13.5, 15.5, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -2091,7 +2269,6 @@
         ctx.translate(player.x, player.y);
         ctx.rotate(player.bankAngle);
 
-        // 1. Propulsor traseiro bioluminescente
         const flameGrad = ctx.createLinearGradient(0, 15, 0, 15 + flameLen);
         flameGrad.addColorStop(0, "#ffffff");
         flameGrad.addColorStop(0.28, pal.primary);
@@ -2114,7 +2291,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // 2. Três pares de patas articuladas animadas (estilo dos insetos do enxame)
         ctx.shadowColor = pal.rim;
         ctx.shadowBlur = isDashing ? 18 : 10;
         ctx.strokeStyle = pal.rim;
@@ -2141,7 +2317,6 @@
           ctx.stroke();
         }
 
-        // 3. Antenas sensoriais finas
         ctx.strokeStyle = pal.rim;
         ctx.lineWidth = 1.4;
         ctx.beginPath();
@@ -2151,7 +2326,6 @@
         ctx.quadraticCurveTo(9.5, -20, 11.5, -23.5);
         ctx.stroke();
 
-        // 4. Pinças/mandíbulas frontais afiadas
         ctx.fillStyle = pal.primary;
         ctx.strokeStyle = pal.rim;
         ctx.lineWidth = 1.3;
@@ -2172,7 +2346,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // 5. Cabeça / Tórax anterior
         const headGrad = ctx.createRadialGradient(-2, -13, 1.5, 0, -11, 11);
         headGrad.addColorStop(0, pal.rim);
         headGrad.addColorStop(0.55, pal.primary);
@@ -2186,7 +2359,6 @@
         ctx.lineWidth = 1.4;
         ctx.stroke();
 
-        // 6. Carapaça principal segmentada oval com gradiente radial
         const shellGrad = ctx.createRadialGradient(-4, -2, 2.5, 0, 2.5, 19);
         shellGrad.addColorStop(0, pal.rim);
         shellGrad.addColorStop(0.45, pal.primary);
@@ -2202,7 +2374,6 @@
         ctx.lineWidth = 1.7;
         ctx.stroke();
 
-        // Linha divisória central dos élitros e arco de segmentação
         ctx.beginPath();
         ctx.moveTo(0, -11.5);
         ctx.lineTo(0, 16.5);
@@ -2214,7 +2385,6 @@
         ctx.arc(0, 1.5, 10.5, Math.PI * 0.18, Math.PI * 0.82);
         ctx.stroke();
 
-        // 7. Núcleo bio-energético central pulsante
         ctx.shadowColor = pal.rim;
         ctx.shadowBlur = 12;
         ctx.fillStyle = "#ecfeff";
@@ -2227,7 +2397,6 @@
         ctx.stroke();
         ctx.shadowBlur = 0;
 
-        // 8. Olhos compostos brilhantes
         ctx.fillStyle = pal.eye;
         ctx.beginPath();
         ctx.ellipse(-4.3, -13.2, 2.3, 1.7, -0.35, 0, Math.PI * 2);
@@ -2253,7 +2422,6 @@
         ctx.translate(bl.x, bl.y);
         ctx.rotate(angle);
 
-        // 1. Rastro sutil de movimento alongado atrás da cauda
         const dirX = -(bl.vx || 0) / speed;
         const dirY = -(bl.vy || -CONFIG.bulletSpeed) / speed;
         const localTrailX = dirX * Math.cos(-angle) - dirY * Math.sin(-angle);
@@ -2271,7 +2439,6 @@
         ctx.lineTo(localTrailX * trailLen, 7 + Math.max(10, localTrailY * trailLen));
         ctx.stroke();
 
-        // 2. Cauda segmentada de quitina / plasma na traseira
         ctx.fillStyle = isTriple ? "#9a3412" : "#0e7490";
         ctx.strokeStyle = finColor;
         ctx.lineWidth = 1.1;
@@ -2281,7 +2448,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // Barbatanas / aletas laterais segmentadas estilo vespa
         ctx.fillStyle = baseColor;
         ctx.beginPath();
         ctx.moveTo(-2.2, 4.5);
@@ -2297,7 +2463,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // 3. Corpo / ferrão bio-mecânico afilado com ponta de veneno/energia
         ctx.shadowColor = baseColor;
         ctx.shadowBlur = isTriple ? 12 : 14;
 
@@ -2313,7 +2478,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // Núcleo de energia / veneno brilhante no interior
         ctx.shadowBlur = 0;
         ctx.fillStyle = coreColor;
         ctx.beginPath();
@@ -2338,7 +2502,6 @@
         ctx.shadowColor = "#22d3ee";
         ctx.shadowBlur = 18;
 
-        // Aura externa bio-elétrica pulsante
         const outerGrad = ctx.createLinearGradient(x, baseY, x, topY);
         outerGrad.addColorStop(0, "rgba(34, 211, 238, 0.72)");
         outerGrad.addColorStop(0.55, "rgba(56, 189, 248, 0.34)");
@@ -2347,7 +2510,6 @@
         ctx.fillStyle = outerGrad;
         ctx.fillRect(x - (10 + pulse * 3), topY, (10 + pulse * 3) * 2, beamHeight);
 
-        // Filamentos gêmeos bio-elétricos entrelaçados (dupla hélice)
         const stepY = 14;
         const amp = 7.5 + pulse * 2.5;
 
@@ -2373,12 +2535,10 @@
         }
         ctx.stroke();
 
-        // Núcleo central bright bio-energético
         ctx.shadowBlur = 0;
         ctx.fillStyle = "#ecfeff";
         ctx.fillRect(x - 2.6, topY, 5.2, beamHeight);
 
-        // Nós segmentados de energia ao longo do feixe
         const nodeSpacing = 44;
         const scrollOffset = ((t * 18) % nodeSpacing);
         for (let y = baseY - scrollOffset; y >= topY + 6; y -= nodeSpacing) {
@@ -2522,6 +2682,7 @@
       }
 
       function loop(now) {
+        pollGamepad(now);
         if (!state.running || state.paused) return;
         const dt = Math.min(0.05, (now - state.lastTime) / 1000);
         state.lastTime = now;
@@ -2534,8 +2695,16 @@
         }
       }
 
+      function padIdleTick(now) {
+        pollGamepad(now);
+        if (!state.running || state.paused) {
+          requestAnimationFrame(padIdleTick);
+        }
+      }
+      requestAnimationFrame(padIdleTick);
+
       // =========================================================
-      // 8. CONTROLES DE ENTRADA E CICLO DE VIDA
+      // 9. CONTROLES DE ENTRADA E CICLO DE VIDA
       // =========================================================
       window.addEventListener("keydown", (e) => {
         if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
