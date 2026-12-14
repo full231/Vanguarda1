@@ -19,7 +19,7 @@
       --sky: #38bdf8;
       --orange: #fb923c;
       --rose: #fb7185;
-      --stage-max-w: min(520px, calc((100dvh - 180px) * 0.8));
+      --stage-max-w: min(520px, 100%);
     }
 
     * {
@@ -39,38 +39,43 @@
     }
 
     body {
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       background:
         radial-gradient(circle at 20% 15%, rgba(34, 211, 238, 0.14), transparent 40%),
         radial-gradient(circle at 80% 85%, rgba(244, 63, 94, 0.14), transparent 45%),
         var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: clamp(8px, 2vh, 16px) clamp(10px, 3vw, 16px);
+      padding: clamp(6px, 1.6vh, 14px) clamp(8px, 2.5vw, 16px);
     }
 
     .wrapper {
       width: 100%;
-      max-width: max(260px, var(--stage-max-w));
+      max-width: var(--stage-max-w);
+      height: 100%;
       max-height: 100%;
       display: flex;
       flex-direction: column;
-      gap: clamp(6px, 1.2vh, 10px);
+      gap: clamp(5px, 1.1vh, 10px);
+      min-width: 0;
     }
 
     .hud {
+      flex: 0 0 auto;
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
-      gap: clamp(4px, 1vw, 8px);
+      gap: clamp(4px, 0.9vw, 8px);
       align-items: stretch;
+      min-width: 0;
     }
 
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: clamp(6px, 1vh, 8px) clamp(6px, 1.4vw, 10px);
+      border-radius: 11px;
+      padding: clamp(5px, 0.9vh, 8px) clamp(5px, 1.2vw, 10px);
       backdrop-filter: blur(8px);
       display: flex;
       flex-direction: column;
@@ -79,9 +84,9 @@
     }
 
     .card .label {
-      font-size: clamp(0.55rem, 1.4vw, 0.65rem);
+      font-size: clamp(0.52rem, 1.3vw, 0.65rem);
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
@@ -89,7 +94,7 @@
     }
 
     .card .value {
-      font-size: clamp(0.85rem, 2.5vw, 1.15rem);
+      font-size: clamp(0.76rem, 2.2vw, 1.08rem);
       font-weight: 800;
       margin-top: 2px;
       font-variant-numeric: tabular-nums;
@@ -109,7 +114,7 @@
       height: 4px;
       background: rgba(148, 163, 184, 0.15);
       border-radius: 99px;
-      margin-top: 4px;
+      margin-top: 3px;
       overflow: hidden;
     }
 
@@ -124,15 +129,16 @@
       background: var(--panel);
       border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 12px;
-      padding: 0 clamp(9px, 2vw, 13px);
-      font-size: clamp(0.85rem, 2.2vw, 1rem);
+      border-radius: 11px;
+      padding: 0 clamp(8px, 1.8vw, 12px);
+      font-size: clamp(0.8rem, 2vw, 1rem);
       font-weight: 700;
       cursor: pointer;
       touch-action: manipulation;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex: 0 0 auto;
     }
 
     .pause-btn:hover {
@@ -140,47 +146,57 @@
     }
 
     .status-strip {
-      min-height: 26px;
+      flex: 0 0 28px;
+      height: 28px;
+      min-height: 28px;
+      max-height: 28px;
       display: flex;
-      gap: 6px 8px;
-      flex-wrap: wrap;
+      gap: 6px;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
       padding: 0 2px;
-      font-size: clamp(0.68rem, 1.7vw, 0.75rem);
+      font-size: clamp(0.62rem, 1.55vw, 0.74rem);
       font-weight: 700;
+      overflow: hidden;
+      min-width: 0;
     }
 
     .buffs-group {
       display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 4px;
+      flex-wrap: nowrap;
       align-items: center;
       min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
     }
 
     .action-pills {
+      flex: 0 0 auto;
       display: flex;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
 
     .buff-pill {
-      padding: 4px 9px;
+      padding: 2px 7px;
       border-radius: 999px;
       background: rgba(15, 23, 42, 0.9);
       border: 1px solid var(--border);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     button.pill-btn {
       cursor: pointer;
       touch-action: manipulation;
-      padding: 4px 10px;
+      padding: 3px 8px;
       border-radius: 999px;
-      font-size: clamp(0.68rem, 1.7vw, 0.75rem);
+      font-size: clamp(0.62rem, 1.55vw, 0.74rem);
       font-weight: 800;
       background: rgba(148, 163, 184, 0.14);
       color: var(--text);
@@ -198,9 +214,9 @@
     button.dash-btn {
       cursor: pointer;
       touch-action: manipulation;
-      padding: 4px 11px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: clamp(0.68rem, 1.7vw, 0.75rem);
+      font-size: clamp(0.62rem, 1.55vw, 0.74rem);
       font-weight: 800;
       background: rgba(34, 211, 238, 0.14);
       color: var(--cyan);
@@ -241,8 +257,8 @@
 
     canvas {
       display: block;
-      width: 100%;
-      height: 100%;
+      width: auto;
+      height: auto;
       max-width: 100%;
       max-height: 100%;
       aspect-ratio: 4 / 5;
@@ -258,12 +274,13 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: clamp(14px, 4vw, 24px);
+      padding: clamp(12px, 3.5vw, 24px);
       overflow-y: auto;
       overscroll-behavior: contain;
       background:
-        radial-gradient(circle at 50% 25%, rgba(34, 211, 238, 0.16), transparent 55%),
-        rgba(7, 11, 20, 0.86);
+        radial-gradient(circle at 50% 22%, rgba(34, 211, 238, 0.2), transparent 55%),
+        radial-gradient(circle at 50% 85%, rgba(244, 63, 94, 0.16), transparent 60%),
+        rgba(7, 11, 20, 0.88);
       backdrop-filter: blur(7px);
       transition: opacity 0.22s ease, transform 0.22s ease;
     }
@@ -290,60 +307,82 @@
     }
 
     .badge {
-      font-size: clamp(0.65rem, 1.7vw, 0.75rem);
-      font-weight: 700;
-      letter-spacing: 0.1em;
+      font-size: clamp(0.62rem, 1.6vw, 0.75rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--cyan);
-      background: rgba(34, 211, 238, 0.12);
-      border: 1px solid rgba(34, 211, 238, 0.3);
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.35);
       padding: 4px 10px;
       border-radius: 999px;
-      margin-bottom: clamp(8px, 2vh, 12px);
+      margin-bottom: clamp(6px, 1.6vh, 12px);
     }
 
     h1 {
-      font-size: clamp(1.35rem, 4.5vw, 2rem);
+      font-size: clamp(1.3rem, 4.4vw, 2rem);
       font-weight: 900;
-      letter-spacing: -0.02em;
-      margin-bottom: clamp(6px, 1.5vh, 8px);
+      letter-spacing: -0.025em;
+      margin-bottom: clamp(5px, 1.2vh, 8px);
+      background: linear-gradient(135deg, #f8fafc 20%, var(--cyan) 65%, var(--rose) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
     p.desc {
       color: var(--muted);
-      font-size: clamp(0.78rem, 2.1vw, 0.92rem);
+      font-size: clamp(0.75rem, 2vw, 0.9rem);
       line-height: 1.45;
-      max-width: 395px;
-      margin-bottom: clamp(10px, 2.5vh, 16px);
+      max-width: min(390px, 100%);
+      margin-bottom: clamp(10px, 2.2vh, 18px);
     }
 
-    .legend {
+    .hook-box {
+      width: 100%;
+      max-width: min(375px, 100%);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(5px, 1.2vw, 8px);
+      margin-bottom: clamp(12px, 2.5vh, 20px);
+    }
+
+    .hook-chip {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: clamp(6px, 1.2vh, 8px) 5px;
       display: flex;
-      gap: clamp(6px, 1.5vw, 11px);
-      font-size: clamp(0.66rem, 1.7vw, 0.74rem);
-      color: var(--muted);
-      margin-bottom: clamp(12px, 3vh, 20px);
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .legend span {
-      display: inline-flex;
+      flex-direction: column;
       align-items: center;
-      gap: 5px;
+      gap: 2px;
+      min-width: 0;
     }
 
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-      flex-shrink: 0;
+    .hook-chip strong {
+      font-size: clamp(0.64rem, 1.6vw, 0.76rem);
+      color: var(--text);
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
+
+    .hook-chip span {
+      font-size: clamp(0.54rem, 1.35vw, 0.65rem);
+      color: var(--cyan);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .hook-chip:nth-child(2) span { color: var(--orange); }
+    .hook-chip:nth-child(3) span { color: var(--rose); }
 
     .btn-group {
       display: flex;
-      gap: clamp(8px, 2vw, 10px);
+      gap: clamp(6px, 1.8vw, 10px);
       flex-wrap: wrap;
       justify-content: center;
     }
@@ -353,8 +392,8 @@
       touch-action: manipulation;
       border: none;
       border-radius: 10px;
-      padding: clamp(9px, 2vh, 12px) clamp(16px, 4vw, 22px);
-      font-size: clamp(0.82rem, 2.2vw, 0.95rem);
+      padding: clamp(8px, 1.8vh, 12px) clamp(14px, 3.5vw, 22px);
+      font-size: clamp(0.78rem, 2.1vw, 0.95rem);
       font-weight: 700;
       transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
     }
@@ -380,25 +419,44 @@
     }
 
     .controls-hint {
+      flex: 0 0 auto;
       display: flex;
       justify-content: space-between;
-      gap: 4px 10px;
-      flex-wrap: wrap;
-      font-size: clamp(0.68rem, 1.7vw, 0.78rem);
+      gap: 6px;
+      flex-wrap: nowrap;
+      font-size: clamp(0.62rem, 1.5vw, 0.74rem);
       color: var(--muted);
-      padding: 0 4px;
+      padding: 0 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      min-width: 0;
     }
 
-    @media (max-width: 420px) {
-      .card { border-radius: 10px; }
-      .pause-btn { border-radius: 10px; }
-      .stage-box { border-radius: 14px; }
+    .controls-hint > span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    @media (max-height: 540px) {
-      :root { --stage-max-w: min(520px, calc((100dvh - 125px) * 0.8)); }
-      body { padding-block: 6px; }
-      .controls-hint { display: none; }
+    @media (max-width: 440px) {
+      .hud {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+      }
+      .card.best {
+        display: none;
+      }
+      .controls-hint > span:last-child {
+        display: none;
+      }
+    }
+
+    @media (max-height: 520px) {
+      .controls-hint {
+        display: none;
+      }
+      .hook-box {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -443,31 +501,36 @@
       <canvas id="game"></canvas>
 
       <div class="overlay" id="overlay">
-        <div class="badge" id="badgeEl">10 Fases • Operação Enxame</div>
-        <h1 id="titleEl">Vanguarda do Enxame</h1>
+        <div class="badge" id="badgeEl">10 Fases • Ameaça Bio-Mecânica</div>
+        <h1 id="titleEl">Pulse Swarm</h1>
         <p class="desc" id="descEl">
-          Avance por <strong>10 fases</strong> até o <strong>Boss Final</strong>: um inseto gigante na parte superior que solta insetos menores enquanto você ataca.
+          Enfrente enxames mutantes, <strong>chefes insectoides únicos</strong> e descubra armas, núcleos e surpresas direto no campo de batalha.
         </p>
-        <div class="legend">
-          <span><i class="dot" style="background:#facc15"></i> Núcleo</span>
-          <span><i class="dot" style="background:#fb923c"></i> 3 Tiros</span>
-          <span><i class="dot" style="background:#22d3ee"></i> Laser</span>
-          <span><i class="dot" style="background:#fb7185"></i> Pulso</span>
-          <span><i class="dot" style="background:#4ade80"></i> Escudo</span>
-          <span><i class="dot" style="background:#a855f7"></i> Ímã</span>
-          <span><i class="dot" style="background:#38bdf8"></i> Slow-Mo</span>
+        <div class="hook-box" id="hookBoxEl">
+          <div class="hook-chip">
+            <span>ARSENAL VIVO</span>
+            <strong>Bio-Arco & 3X</strong>
+          </div>
+          <div class="hook-chip">
+            <span>3 CHEFES</span>
+            <strong>Fases 3, 9 e 10</strong>
+          </div>
+          <div class="hook-chip">
+            <span>ADRENALINA</span>
+            <strong>Dash & Sobrecarga</strong>
+          </div>
         </div>
         <div class="btn-group">
-          <button class="action btn-primary" id="startBtn">Iniciar Missão</button>
+          <button class="action btn-primary" id="startBtn">Entrar na Arena</button>
           <button class="action btn-secondary" id="soundBtn">Som: Ligado</button>
         </div>
       </div>
     </div>
 
     <div class="controls-hint">
-      <span>Mover: <strong>← →</strong> / <strong>A D</strong> / Analógico / Arrastar</span>
-      <span>Atirar: <strong>Clique</strong> / <strong>Z</strong> / <strong>A-X / R</strong></span>
-      <span>Start: <strong>Iniciar / Pausar / Reiniciar</strong></span>
+      <span>Mover: <strong>← →</strong> / <strong>A D</strong> / Arrastar</span>
+      <span>Atirar: <strong>Clique</strong> / <strong>Z</strong> / <strong>Controle</strong></span>
+      <span>Start: <strong>Iniciar / Pausar</strong></span>
     </div>
   </div>
 
@@ -480,11 +543,12 @@
         logicalWidth: 480,
         logicalHeight: 600,
         maxStages: 10,
+        bossStages: [3, 9, 10],
         bossStage: 10,
-        bossMaxHp: 140,
+        bossMaxHp: 165,
         bossMinionInterval: 1.05,
         startingLives: 3,
-        storageKey: "pulse_swarm_stages_v8",
+        storageKey: "pulse_swarm_stages_v11",
         maxCombo: 8,
         comboDuration: 4.2,
         magnetDuration: 6.0,
@@ -501,9 +565,67 @@
         dashCooldown: 1.6,
         fireInterval: 0.17,
         bulletSpeed: 760,
+        enemyBulletSpeed: 295,
         tripleWeaponDuration: 7.0,
         laserWeaponDuration: 5.5,
         gamepadDeadzone: 0.18
+      };
+
+      const BOSS_CONFIGS = {
+        3: {
+          archetype: "scorpion_boss",
+          title: "ESCORPIÃO COURAÇADO",
+          shortTag: "Escorpião",
+          hp: 68,
+          width: 104,
+          height: 82,
+          homeY: 94,
+          minionInterval: 2.1,
+          attackInterval: 1.55,
+          bonus: 600,
+          primary: "#fb923c",
+          secondary: "#7c2d12",
+          rim: "#fdba74",
+          eye: "#fef08a",
+          shockRgb: "251, 146, 60",
+          isFinal: false
+        },
+        9: {
+          archetype: "widow_boss",
+          title: "ARANHA-VIÚVA DO ENXAME",
+          shortTag: "Viúva",
+          hp: 112,
+          width: 114,
+          height: 90,
+          homeY: 96,
+          minionInterval: 1.45,
+          attackInterval: 1.32,
+          bonus: 1100,
+          primary: "#c084fc",
+          secondary: "#4c1d95",
+          rim: "#e9d5ff",
+          eye: "#f43f5e",
+          shockRgb: "192, 132, 252",
+          isFinal: false
+        },
+        10: {
+          archetype: "queen_boss",
+          title: "RAINHA DO ENXAME",
+          shortTag: "Rainha",
+          hp: 165,
+          width: 144,
+          height: 112,
+          homeY: 98,
+          minionInterval: 1.15,
+          attackInterval: 1.4,
+          bonus: 1850,
+          primary: "#f43f5e",
+          secondary: "#881337",
+          rim: "#fda4af",
+          eye: "#fde047",
+          shockRgb: "244, 63, 94",
+          isFinal: true
+        }
       };
 
       const DOM = {
@@ -521,6 +643,7 @@
         badgeEl: document.getElementById("badgeEl"),
         titleEl: document.getElementById("titleEl"),
         descEl: document.getElementById("descEl"),
+        hookBoxEl: document.getElementById("hookBoxEl"),
         startBtn: document.getElementById("startBtn"),
         soundBtn: document.getElementById("soundBtn"),
         hudPauseBtn: document.getElementById("hudPauseBtn")
@@ -585,12 +708,19 @@
       let bestScore = Number(localStorage.getItem(CONFIG.storageKey) || 0);
       DOM.bestEl.textContent = bestScore;
 
+      function isBossStage(stageNum) {
+        return CONFIG.bossStages.includes(stageNum);
+      }
+
       function getStageQuota(stageNum) {
+        if (isBossStage(stageNum)) return 0;
         return 10 + (stageNum - 1) * 4;
       }
 
       function getStageTimeLimit(stageNum) {
-        return stageNum === CONFIG.bossStage ? 55 : 22 + (stageNum - 1) * 3;
+        if (stageNum === CONFIG.bossStage) return 58;
+        if (isBossStage(stageNum)) return 46;
+        return 22 + (stageNum - 1) * 3;
       }
 
       const state = {
@@ -625,19 +755,40 @@
         shake: 0,
         invulnTimer: 0,
         lastTime: 0,
-        milestonesUnlocked: new Set()
+        milestonesUnlocked: new Set(),
+        discoveryFlags: new Set()
       };
 
       const boss = {
         active: false,
-        x: CONFIG.logicalWidth / 2 - 60,
-        y: 88,
-        width: 120,
-        height: 96,
-        hp: CONFIG.bossMaxHp,
-        maxHp: CONFIG.bossMaxHp,
+        entering: false,
+        entryProgress: 0,
+        stageNum: 10,
+        archetype: "queen_boss",
+        title: BOSS_CONFIGS[10].title,
+        shortTag: BOSS_CONFIGS[10].shortTag,
+        bonus: BOSS_CONFIGS[10].bonus,
+        isFinal: true,
+        palette: {
+          primary: BOSS_CONFIGS[10].primary,
+          secondary: BOSS_CONFIGS[10].secondary,
+          rim: BOSS_CONFIGS[10].rim,
+          eye: BOSS_CONFIGS[10].eye,
+          shockRgb: BOSS_CONFIGS[10].shockRgb
+        },
+        x: CONFIG.logicalWidth / 2 - BOSS_CONFIGS[10].width / 2,
+        y: -BOSS_CONFIGS[10].height - 46,
+        homeY: BOSS_CONFIGS[10].homeY,
+        width: BOSS_CONFIGS[10].width,
+        height: BOSS_CONFIGS[10].height,
+        hp: BOSS_CONFIGS[10].hp,
+        maxHp: BOSS_CONFIGS[10].hp,
+        minionInterval: BOSS_CONFIGS[10].minionInterval,
+        attackInterval: BOSS_CONFIGS[10].attackInterval,
         hitFlash: 0,
-        spawnMinionTimer: CONFIG.bossMinionInterval,
+        spawnMinionTimer: 1.2,
+        attackTimer: 1.3,
+        spiralAngle: 0,
         pulsePhase: 0
       };
 
@@ -670,6 +821,7 @@
       let lastTapTime = 0;
       let bugs = [];
       let bullets = [];
+      let enemyBullets = [];
       let orbs = [];
       let powerups = [];
       let particles = [];
@@ -726,7 +878,7 @@
           } else if (!state.running && DOM.startBtn.textContent.includes("Jogar Novamente")) {
             DOM.startBtn.textContent = "Jogar Novamente (Start)";
           } else if (!state.running) {
-            DOM.startBtn.textContent = "Iniciar Missão (Start)";
+            DOM.startBtn.textContent = "Entrar na Arena (Start)";
           }
         }
       }
@@ -808,8 +960,6 @@
             activateFocusedOverlayButton();
           }
         } else {
-          // Controles em jogo (mapeamento padrão W3C / Xbox / PS / genérico)
-          // 0: A/X, 1: B/O, 2: X/Quadrado, 3: Y/Triângulo, 4: LB/L1, 5: RB/R1, 6: LT/L2, 7: RT/R2, 8: Select/Share, 9: Start/Options
           state.gamepadFiring =
             isButtonPressed(gp, 0) ||
             isButtonPressed(gp, 2) ||
@@ -855,39 +1005,67 @@
       });
 
       // =========================================================
-      // 5. GERENCIAMENTO DE FASES, BOSS FINAL, PARTIDA E UI
+      // 5. GERENCIAMENTO DE FASES, CHEFES INSECTOIDES E UI
       // =========================================================
-      function setupBossStage() {
+      function revealDiscoveryOnce(key, yPos, text, color) {
+        if (state.discoveryFlags.has(key)) return;
+        state.discoveryFlags.add(key);
+        spawnFloatingText(CONFIG.logicalWidth / 2, yPos, text, color);
+      }
+
+      function setupBossStage(stageNum = state.stage) {
+        const cfg = BOSS_CONFIGS[stageNum] || BOSS_CONFIGS[CONFIG.bossStage];
         boss.active = true;
-        boss.width = 120;
-        boss.height = 96;
+        boss.entering = true;
+        boss.entryProgress = 0;
+        boss.stageNum = stageNum;
+        boss.archetype = cfg.archetype;
+        boss.title = cfg.title;
+        boss.shortTag = cfg.shortTag;
+        boss.bonus = cfg.bonus;
+        boss.isFinal = cfg.isFinal;
+        boss.palette = {
+          primary: cfg.primary,
+          secondary: cfg.secondary,
+          rim: cfg.rim,
+          eye: cfg.eye,
+          shockRgb: cfg.shockRgb
+        };
+        boss.width = cfg.width;
+        boss.height = cfg.height;
+        boss.homeY = cfg.homeY;
         boss.x = CONFIG.logicalWidth / 2 - boss.width / 2;
-        boss.y = 88;
-        boss.maxHp = CONFIG.bossMaxHp;
+        boss.y = -boss.height - 46;
+        boss.maxHp = cfg.hp;
         boss.hp = boss.maxHp;
+        boss.minionInterval = cfg.minionInterval;
+        boss.attackInterval = cfg.attackInterval;
         boss.hitFlash = 0;
-        boss.spawnMinionTimer = 0.9;
+        boss.spawnMinionTimer = 1.4;
+        boss.attackTimer = 1.25;
+        boss.spiralAngle = 0;
         boss.pulsePhase = 0;
 
         shockwaves.push({
-          x: boss.x + boss.width / 2,
-          y: boss.y + boss.height / 2,
-          radius: 20,
-          maxRadius: 260,
-          alpha: 0.95,
-          color: "244, 63, 94"
+          x: CONFIG.logicalWidth / 2,
+          y: 65,
+          radius: 14,
+          maxRadius: 240,
+          alpha: 0.85,
+          color: cfg.shockRgb
         });
         spawnFloatingText(
           CONFIG.logicalWidth / 2,
-          boss.y + boss.height + 24,
-          "BOSS FINAL: RAINHA DO ENXAME!",
-          "#f43f5e"
+          155,
+          `APROXIMANDO: ${cfg.title}`,
+          cfg.primary
         );
-        AudioSystem.play(170, 0.35, "sawtooth", 0.1, 390);
+        AudioSystem.play(165, 0.32, "sawtooth", 0.09, 340);
       }
 
       function resetGame() {
         AudioSystem.unlock();
+        if (DOM.hookBoxEl) DOM.hookBoxEl.style.display = "none";
         state.running = true;
         state.paused = false;
         state.pointerFiring = false;
@@ -909,14 +1087,16 @@
         state.slowMoTimer = 0;
         state.spawnBugTimer = 0.25;
         state.spawnOrbTimer = 0.8;
-        state.spawnPowerupTimer = 5.0;
+        state.spawnPowerupTimer = 4.2;
         state.fireTimer = 0;
         state.laserDamageTick = 0;
         state.shake = 0;
         state.invulnTimer = 0;
         state.milestonesUnlocked = new Set();
+        state.discoveryFlags = new Set();
 
         boss.active = false;
+        boss.entering = false;
 
         player.x = CONFIG.logicalWidth / 2;
         player.targetX = null;
@@ -934,6 +1114,7 @@
 
         bugs = [];
         bullets = [];
+        enemyBullets = [];
         orbs = [];
         powerups = [];
         particles = [];
@@ -943,6 +1124,7 @@
 
         spawnBug();
         state.spawnBugTimer = 0.45;
+        revealDiscoveryOnce("start_hint", CONFIG.logicalHeight * 0.44, "COLETAR NÚCLEOS SOBE O COMBO!", "#facc15");
 
         updateHud();
         DOM.overlay.classList.add("hidden");
@@ -955,6 +1137,7 @@
         state.pointerFiring = false;
         state.gamepadFiring = false;
         boss.active = false;
+        boss.entering = false;
         const finalScore = Math.floor(state.score);
         if (finalScore > bestScore) {
           bestScore = finalScore;
@@ -962,10 +1145,10 @@
           DOM.bestEl.textContent = bestScore;
           DOM.badgeEl.textContent = "Vitória • Novo Recorde!";
         } else {
-          DOM.badgeEl.textContent = "Boss Final Derrotado • 10/10!";
+          DOM.badgeEl.textContent = "Enxame Dominado • 10/10!";
         }
 
-        DOM.titleEl.textContent = "Enxame Contido!";
+        DOM.titleEl.textContent = "Ameaça Contida!";
         DOM.descEl.innerHTML = `
           Pontos: <strong>${finalScore}</strong> • Fases: <strong>${CONFIG.maxStages}/${CONFIG.maxStages}</strong> • Combo máx.: <strong>${state.maxComboRun}x</strong><br/>
           Insetos: <strong>${state.bugsEliminated}</strong> • Núcleos: <strong>${state.orbsCollected}</strong> • Marcos: <strong>${state.milestonesUnlocked.size}</strong>
@@ -1009,8 +1192,8 @@
         );
         AudioSystem.play(540, 0.2, "triangle", 0.08, 880);
 
-        if (state.stage === CONFIG.bossStage) {
-          setupBossStage();
+        if (isBossStage(state.stage)) {
+          setupBossStage(state.stage);
         }
       }
 
@@ -1101,6 +1284,66 @@
         AudioSystem.play(880, 0.055, "square", 0.025, 1180);
       }
 
+      function spawnMiniSpiderBullet(x, y, vx, vy, isQueen = false) {
+        enemyBullets.push({
+          x,
+          y,
+          radius: isQueen ? 6 : 5.5,
+          vx,
+          vy,
+          color: isQueen ? "#f43f5e" : "#e879f9",
+          secondary: isQueen ? "#881337" : "#6b21a8",
+          rim: isQueen ? "#fda4af" : "#f5d0fe",
+          eye: isQueen ? "#fde047" : "#f43f5e",
+          legPhase: Math.random() * Math.PI * 2,
+          kind: "mini_spider"
+        });
+      }
+
+      function fireBossAttack() {
+        if (!boss.active || boss.entering) return;
+        const cx = boss.x + boss.width / 2;
+        const cy = boss.y + boss.height * 0.72;
+        const speed = CONFIG.enemyBulletSpeed * Math.min(1.35, 0.92 + state.stage * 0.04);
+
+        if (boss.archetype === "scorpion_boss") {
+          const spreadAngles = [-0.34, -0.17, 0, 0.17, 0.34];
+          for (const ang of spreadAngles) {
+            enemyBullets.push({
+              x: cx + Math.sin(ang) * 20,
+              y: cy + 8,
+              radius: 5.5,
+              vx: Math.sin(ang) * speed,
+              vy: Math.cos(ang) * speed,
+              color: "#fb923c",
+              core: "#fef08a",
+              kind: "sting"
+            });
+          }
+          AudioSystem.play(320, 0.14, "sawtooth", 0.05, 160);
+        } else if (boss.archetype === "widow_boss") {
+          const arms = 6;
+          for (let i = 0; i < arms; i++) {
+            const a = boss.spiralAngle + (Math.PI * 2 * i) / arms;
+            const vx = Math.cos(a) * speed * 0.85;
+            const vy = Math.max(125, Math.sin(a) * speed * 0.85);
+            spawnMiniSpiderBullet(cx, cy, vx, vy, false);
+          }
+          boss.spiralAngle += 0.42;
+          AudioSystem.play(420, 0.13, "triangle", 0.05, 220);
+        } else if (boss.archetype === "queen_boss") {
+          const arms = 7;
+          for (let i = 0; i < arms; i++) {
+            const a = boss.spiralAngle + (Math.PI * 2 * i) / arms;
+            const vx = Math.cos(a) * speed * 0.92;
+            const vy = Math.max(140, Math.sin(a) * speed * 0.92);
+            spawnMiniSpiderBullet(cx, cy, vx, vy, true);
+          }
+          boss.spiralAngle += 0.48;
+          AudioSystem.play(360, 0.14, "sawtooth", 0.055, 190);
+        }
+      }
+
       function isPlayerFiring() {
         return state.autoFire || state.pointerFiring || keys.fire || state.gamepadFiring;
       }
@@ -1121,10 +1364,20 @@
           const bcy = boss.y + boss.height / 2;
           if (Math.hypot(bcx - x, bcy - y) <= CONFIG.pulseRadius + 40) {
             damageBoss(8);
+            if (!state.running) return;
           }
         }
 
         let cleared = 0;
+        for (let i = enemyBullets.length - 1; i >= 0; i--) {
+          const eb = enemyBullets[i];
+          if (Math.hypot(eb.x - x, eb.y - y) <= CONFIG.pulseRadius) {
+            spawnBurst(eb.x, eb.y, eb.color, 6);
+            enemyBullets.splice(i, 1);
+            cleared++;
+          }
+        }
+
         for (let i = bugs.length - 1; i >= 0; i--) {
           const b = bugs[i];
           const cx = b.x + b.width / 2;
@@ -1244,7 +1497,7 @@
         DOM.scoreEl.textContent = Math.floor(state.score);
         DOM.livesEl.textContent = state.lives;
         if (boss.active) {
-          DOM.stageEl.textContent = `BOSS (${Math.max(0, boss.hp)}/${boss.maxHp})`;
+          DOM.stageEl.textContent = `F${state.stage} ${boss.shortTag} (${Math.max(0, boss.hp)}/${boss.maxHp})`;
         } else {
           const timerLabel = state.stageOverheated ? "🔥" : `${Math.max(0, Math.ceil(state.stageTimer))}s`;
           DOM.stageEl.textContent = `${state.stage}/${CONFIG.maxStages} • ${timerLabel}`;
@@ -1262,7 +1515,7 @@
           pills.push(`<span class="buff-pill" style="color:#22d3ee;border-color:rgba(34,211,238,0.4)">🎮 Controle</span>`);
         }
         if (boss.active) {
-          pills.push(`<span class="buff-pill" style="color:#f43f5e;border-color:rgba(244,63,94,0.45)">👑 Boss HP ${Math.max(0, boss.hp)}</span>`);
+          pills.push(`<span class="buff-pill" style="color:${boss.palette.primary};border-color:rgba(244,63,94,0.45)">👑 ${boss.shortTag} HP ${Math.max(0, boss.hp)}</span>`);
         } else if (state.stageOverheated) {
           pills.push(`<span class="buff-pill" style="color:#f43f5e;border-color:rgba(244,63,94,0.45)">🔥 Sobrecarga</span>`);
         }
@@ -1292,7 +1545,7 @@
       }
 
       // =========================================================
-      // 6. INSETOS E BOSS FINAL
+      // 6. INSETOS E CHEFES INSECTOIDES
       // =========================================================
       function getBugPalette(kind) {
         if (kind === "beetle") {
@@ -1455,34 +1708,57 @@
       }
 
       function damageBoss(amount = 1) {
-        if (!boss.active) return;
+        if (!boss.active || boss.entering) return;
         boss.hp -= amount;
         boss.hitFlash = 0.08;
 
         if (boss.hp <= 0) {
           boss.hp = 0;
           boss.active = false;
+          boss.entering = false;
+          enemyBullets = [];
           const bossCenterX = boss.x + boss.width / 2;
           const bossCenterY = boss.y + boss.height / 2;
-          state.shake = 22;
+          const isFinal = boss.isFinal;
+          const defeatedStage = boss.stageNum;
+          const bossBonus = boss.bonus * state.combo;
+          const pal = boss.palette;
+
+          state.shake = isFinal ? 22 : 16;
 
           shockwaves.push({
             x: bossCenterX,
             y: bossCenterY,
             radius: 24,
-            maxRadius: 360,
+            maxRadius: isFinal ? 360 : 300,
             alpha: 1,
-            color: "244, 63, 94"
+            color: pal.shockRgb
           });
-          spawnBurst(bossCenterX, bossCenterY, "#f43f5e", 34);
-          spawnBurst(bossCenterX, bossCenterY, "#facc15", 20);
+          spawnBurst(bossCenterX, bossCenterY, pal.primary, isFinal ? 34 : 26);
+          spawnBurst(bossCenterX, bossCenterY, "#facc15", isFinal ? 20 : 14);
 
-          const bossBonus = 1650 * state.combo;
           state.score += bossBonus;
-          spawnFloatingText(bossCenterX, bossCenterY, `BOSS DERROTADO! +${bossBonus}`, "#facc15");
+          spawnFloatingText(
+            bossCenterX,
+            bossCenterY,
+            `${boss.shortTag.toUpperCase()} DERROTADO! +${bossBonus}`,
+            "#facc15"
+          );
           AudioSystem.play(150, 0.45, "sawtooth", 0.12, 680);
 
-          finishCampaignVictory();
+          if (isFinal) {
+            finishCampaignVictory();
+          } else {
+            state.stage = defeatedStage + 1;
+            state.stageTarget = getStageQuota(state.stage);
+            state.stageSpawned = 0;
+            state.stageClearedCount = 0;
+            state.stageTimer = getStageTimeLimit(state.stage);
+            state.stageOverheated = false;
+            state.spawnBugTimer = 0.45;
+            state.speedMultiplier = Math.min(2.05, 1 + (state.stage - 1) * 0.085);
+            updateHud();
+          }
         }
       }
 
@@ -1527,8 +1803,8 @@
           y,
           text,
           color,
-          life: 0.95,
-          maxLife: 0.95
+          life: 1.05,
+          maxLife: 1.05
         });
       }
 
@@ -1649,9 +1925,20 @@
               state.laserDamageTick = 0.1;
               const beamHalfW = 9;
 
-              if (boss.active && player.x + beamHalfW >= boss.x + 12 && player.x - beamHalfW <= boss.x + boss.width - 12) {
+              if (boss.active && !boss.entering && player.x + beamHalfW >= boss.x + 12 && player.x - beamHalfW <= boss.x + boss.width - 12) {
                 damageBoss(1);
-                spawnBurst(player.x, boss.y + boss.height * 0.7, "#22d3ee", 4);
+                spawnBurst(player.x, boss.y + boss.height * 0.7, boss.palette.primary, 4);
+                if (!state.running) return;
+              }
+
+              for (let j = enemyBullets.length - 1; j >= 0; j--) {
+                const eb = enemyBullets[j];
+                if (eb.y > 0 && eb.y < player.y && Math.abs(player.x - eb.x) <= beamHalfW + eb.radius) {
+                  spawnBurst(eb.x, eb.y, eb.color, 5);
+                  enemyBullets.splice(j, 1);
+                  state.bugsEliminated += 1;
+                  state.score += 15 * state.combo;
+                }
               }
 
               for (let j = bugs.length - 1; j >= 0; j--) {
@@ -1677,18 +1964,52 @@
         }
 
         if (boss.active) {
-          boss.pulsePhase += dt * 4.8;
+          boss.pulsePhase += dt * (boss.archetype === "widow_boss" ? 6.2 : 4.6);
           if (boss.hitFlash > 0) {
             boss.hitFlash = Math.max(0, boss.hitFlash - dt);
           }
-          boss.x = CONFIG.logicalWidth / 2 - boss.width / 2 + Math.sin(boss.pulsePhase * 0.55) * 22;
-          boss.y = 88 + Math.sin(boss.pulsePhase * 1.0) * 4;
 
-          boss.spawnMinionTimer -= worldDt;
-          if (boss.spawnMinionTimer <= 0) {
-            boss.spawnMinionTimer = CONFIG.bossMinionInterval;
-            const spawnCenterX = boss.x + boss.width / 2 - 14 + (Math.random() - 0.5) * 72;
-            spawnBug(spawnCenterX, boss.y + boss.height - 6, true);
+          if (boss.entering) {
+            boss.entryProgress = Math.min(1, boss.entryProgress + dt * 0.82);
+            const ease = 1 - Math.pow(1 - boss.entryProgress, 3);
+            const startY = -boss.height - 46;
+            boss.y = startY + (boss.homeY - startY) * ease;
+            boss.x = CONFIG.logicalWidth / 2 - boss.width / 2 + Math.sin(boss.entryProgress * Math.PI * 2) * 18 * (1 - ease);
+            if (boss.entryProgress >= 1) {
+              boss.entering = false;
+              spawnFloatingText(
+                CONFIG.logicalWidth / 2,
+                boss.y + boss.height + 24,
+                `${boss.title} NA ARENA!`,
+                boss.palette.rim
+              );
+            }
+          } else if (boss.archetype === "scorpion_boss") {
+            boss.x = CONFIG.logicalWidth / 2 - boss.width / 2 + Math.sin(boss.pulsePhase * 0.72) * 112;
+            boss.y = boss.homeY + Math.abs(Math.sin(boss.pulsePhase * 1.44)) * 10;
+          } else if (boss.archetype === "widow_boss") {
+            boss.x = CONFIG.logicalWidth / 2 - boss.width / 2 + Math.sin(boss.pulsePhase * 0.95) * 94;
+            boss.y = boss.homeY + Math.sin(boss.pulsePhase * 1.9) * 16;
+          } else {
+            boss.x = CONFIG.logicalWidth / 2 - boss.width / 2 + Math.sin(boss.pulsePhase * 0.55) * 28;
+            boss.y = boss.homeY + Math.sin(boss.pulsePhase * 1.0) * 6;
+          }
+
+          if (!boss.entering) {
+            boss.spawnMinionTimer -= worldDt;
+            if (boss.spawnMinionTimer <= 0) {
+              boss.spawnMinionTimer = boss.minionInterval;
+              const spawnCenterX = boss.x + boss.width / 2 - 14 + (Math.random() - 0.5) * 84;
+              spawnBug(spawnCenterX, boss.y + boss.height - 6, true);
+            }
+
+            if (boss.archetype === "scorpion_boss" || boss.archetype === "widow_boss" || boss.archetype === "queen_boss") {
+              boss.attackTimer -= worldDt;
+              if (boss.attackTimer <= 0) {
+                boss.attackTimer = boss.attackInterval;
+                fireBossAttack();
+              }
+            }
           }
         } else {
           if (state.stageSpawned >= state.stageTarget && state.stageClearedCount < state.stageTarget && bugs.length === 0) {
@@ -1730,27 +2051,42 @@
 
           let hit = false;
 
-          if (boss.active && circleRectCollide(bl.x, bl.y, bl.radius + 2, boss.x, boss.y, boss.width, boss.height)) {
-            spawnBurst(bl.x, bl.y, "#f43f5e", 5);
+          if (boss.active && !boss.entering && circleRectCollide(bl.x, bl.y, bl.radius + 2, boss.x, boss.y, boss.width, boss.height)) {
+            spawnBurst(bl.x, bl.y, boss.palette.primary, 5);
             damageBoss(1);
             bullets.splice(i, 1);
             if (!state.running) return;
             continue;
           }
 
-          for (let j = bugs.length - 1; j >= 0; j--) {
-            const b = bugs[j];
-            if (circleRectCollide(bl.x, bl.y, bl.radius + 2, b.x, b.y, b.width, b.height)) {
-              b.hp -= 1;
-              b.hitFlash = 0.08;
-              spawnBurst(bl.x, bl.y, b.palette.primary, 5);
-              if (b.hp <= 0) {
-                eliminateBug(b, j, false);
-              } else {
-                AudioSystem.play(520, 0.06, "triangle", 0.04, 340);
-              }
+          for (let j = enemyBullets.length - 1; j >= 0; j--) {
+            const eb = enemyBullets[j];
+            if (eb.kind === "mini_spider" && Math.hypot(bl.x - eb.x, bl.y - eb.y) <= bl.radius + eb.radius + 2) {
+              spawnBurst(eb.x, eb.y, eb.color, 6);
+              enemyBullets.splice(j, 1);
+              state.bugsEliminated += 1;
+              state.score += 15 * state.combo;
+              AudioSystem.play(480, 0.06, "triangle", 0.035, 260);
               hit = true;
               break;
+            }
+          }
+
+          if (!hit) {
+            for (let j = bugs.length - 1; j >= 0; j--) {
+              const b = bugs[j];
+              if (circleRectCollide(bl.x, bl.y, bl.radius + 2, b.x, b.y, b.width, b.height)) {
+                b.hp -= 1;
+                b.hitFlash = 0.08;
+                spawnBurst(bl.x, bl.y, b.palette.primary, 5);
+                if (b.hp <= 0) {
+                  eliminateBug(b, j, false);
+                } else {
+                  AudioSystem.play(520, 0.06, "triangle", 0.04, 340);
+                }
+                hit = true;
+                break;
+              }
             }
           }
 
@@ -1761,7 +2097,44 @@
 
         const isProtected = player.dashTimer > 0 || state.invulnTimer > 0;
 
-        if (boss.active && !isProtected && circleRectCollide(player.x, player.y, player.radius - 2, boss.x, boss.y, boss.width, boss.height)) {
+        for (let i = enemyBullets.length - 1; i >= 0; i--) {
+          const eb = enemyBullets[i];
+          eb.x += eb.vx * worldDt;
+          eb.y += eb.vy * worldDt;
+          if (eb.kind === "mini_spider") {
+            eb.legPhase = (eb.legPhase || 0) + dt * 22;
+          }
+
+          if (eb.y > CONFIG.logicalHeight + 24 || eb.x < -24 || eb.x > CONFIG.logicalWidth + 24) {
+            enemyBullets.splice(i, 1);
+            continue;
+          }
+
+          const dist = Math.hypot(player.x - eb.x, player.y - eb.y);
+          if (!isProtected && dist < player.radius + eb.radius - 2) {
+            spawnBurst(eb.x, eb.y, eb.color, 10);
+            enemyBullets.splice(i, 1);
+            if (player.hasShield) {
+              player.hasShield = false;
+              state.shake = 10;
+              spawnFloatingText(player.x, player.y - 24, "ESCUDO!", "#4ade80");
+              AudioSystem.play(320, 0.22, "triangle", 0.1, 140);
+            } else if (handlePlayerHit()) {
+              return;
+            }
+            continue;
+          }
+
+          if (!eb.nearMissed && eb.y > player.y + player.radius && dist < player.radius + eb.radius + CONFIG.nearMissMargin) {
+            eb.nearMissed = true;
+            state.nearMissCount += 1;
+            const bonus = 25 * state.combo;
+            state.score += bonus;
+            spawnFloatingText(player.x, player.y - 22, `QUASE! +${bonus}`, "#fb7185");
+          }
+        }
+
+        if (boss.active && !boss.entering && !isProtected && circleRectCollide(player.x, player.y, player.radius - 2, boss.x, boss.y, boss.width, boss.height)) {
           if (player.hasShield) {
             player.hasShield = false;
             player.y = Math.min(CONFIG.logicalHeight - 40, boss.y + boss.height + 28);
@@ -1874,6 +2247,7 @@
             state.comboTimer = CONFIG.comboDuration;
 
             if (o.kind === "pulse") {
+              revealDiscoveryOnce("pulse_orb", CONFIG.logicalHeight * 0.36, "NÚCLEO RUBI: ONDA DE CHOQUE!", "#fb7185");
               triggerPulseWave(o.x, o.y);
               if (!state.running) return;
             } else {
@@ -1900,6 +2274,7 @@
 
           const dist = Math.hypot(player.x - p.x, player.y - p.y);
           if (dist < player.radius + p.radius + 4) {
+            revealDiscoveryOnce("powerup_hint", CONFIG.logicalHeight * 0.34, "CÁPSULAS ALTERAM ARMA, ESCUDO E TEMPO!", "#38bdf8");
             if (p.type === "triple") {
               player.weaponMode = "triple";
               player.weaponTimer = CONFIG.tripleWeaponDuration;
@@ -2007,6 +2382,184 @@
           ctx.lineTo(CONFIG.logicalWidth, y);
         }
         ctx.stroke();
+
+        if (boss.active && boss.entering) {
+          const pulse = 0.25 + 0.25 * Math.sin(boss.pulsePhase * 3.5);
+          ctx.save();
+          ctx.fillStyle = `rgba(${boss.palette.shockRgb}, ${pulse * 0.22})`;
+          ctx.fillRect(0, 0, CONFIG.logicalWidth, 165);
+          ctx.strokeStyle = `rgba(${boss.palette.shockRgb}, ${0.35 + pulse * 0.4})`;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([10, 8]);
+          ctx.beginPath();
+          ctx.moveTo(0, 165);
+          ctx.lineTo(CONFIG.logicalWidth, 165);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawScorpionBoss(pal, rx, ry, swing) {
+        const pinch = Math.sin(boss.pulsePhase * 2.4) * 0.22;
+
+        ctx.strokeStyle = pal.rim;
+        ctx.lineWidth = 4.2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, -ry * 0.65);
+        ctx.bezierCurveTo(rx * 0.75, -ry * 1.35, rx * 0.35, -ry * 1.72, -rx * 0.12, -ry * 1.56);
+        ctx.stroke();
+
+        ctx.fillStyle = pal.eye;
+        ctx.beginPath();
+        ctx.moveTo(-rx * 0.12, -ry * 1.66);
+        ctx.lineTo(-rx * 0.24, -ry * 1.46);
+        ctx.lineTo(rx * 0.02, -ry * 1.48);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = pal.rim;
+        ctx.lineWidth = 2.6;
+        for (let l = 0; l < 4; l++) {
+          const oy = -ry * 0.2 + l * (ry * 0.35);
+          const wig = swing * (l % 2 === 0 ? 1 : -1) * 10;
+          ctx.beginPath();
+          ctx.moveTo(-rx * 0.72, oy);
+          ctx.lineTo(-rx * 1.28, oy + wig);
+          ctx.moveTo(rx * 0.72, oy);
+          ctx.lineTo(rx * 1.28, oy - wig);
+          ctx.stroke();
+        }
+
+        for (const side of [-1, 1]) {
+          ctx.save();
+          ctx.translate(side * rx * 0.88, ry * 0.15);
+          ctx.rotate(side * (0.35 + pinch));
+          ctx.strokeStyle = pal.rim;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(side * 10, ry * 0.68);
+          ctx.stroke();
+
+          ctx.fillStyle = pal.primary;
+          ctx.beginPath();
+          ctx.ellipse(side * 10, ry * 0.78, 8.5, 12, side * 0.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const grad = ctx.createRadialGradient(-rx * 0.2, -ry * 0.25, rx * 0.12, 0, 0, rx * 1.2);
+        grad.addColorStop(0, boss.hitFlash > 0 ? "#ffffff" : pal.primary);
+        grad.addColorStop(1, pal.secondary);
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, -ry * 0.95);
+        ctx.quadraticCurveTo(rx * 0.92, -ry * 0.35, rx * 0.72, ry * 0.72);
+        ctx.lineTo(-rx * 0.72, ry * 0.72);
+        ctx.quadraticCurveTo(-rx * 0.92, -ry * 0.35, 0, -ry * 0.95);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = pal.rim;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.strokeStyle = pal.rim;
+        ctx.lineWidth = 1.5;
+        for (const sy of [-ry * 0.25, ry * 0.12, ry * 0.45]) {
+          ctx.beginPath();
+          ctx.moveTo(-rx * 0.56, sy);
+          ctx.lineTo(rx * 0.56, sy);
+          ctx.stroke();
+        }
+      }
+
+      function drawWidowBoss(pal, rx, ry, swing) {
+        ctx.strokeStyle = pal.rim;
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = "round";
+        for (let l = 0; l < 4; l++) {
+          const oy = -ry * 0.35 + l * (ry * 0.28);
+          const wig = swing * (l % 2 === 0 ? 1 : -1) * 12;
+
+          ctx.beginPath();
+          ctx.moveTo(-rx * 0.58, oy);
+          ctx.lineTo(-rx * 1.18, oy - 8 + wig * 0.5);
+          ctx.lineTo(-rx * 1.42, oy + 12 + wig);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(rx * 0.58, oy);
+          ctx.lineTo(rx * 1.18, oy - 8 - wig * 0.5);
+          ctx.lineTo(rx * 1.42, oy + 12 - wig);
+          ctx.stroke();
+        }
+
+        const abGrad = ctx.createRadialGradient(-rx * 0.2, -ry * 0.45, rx * 0.1, 0, -ry * 0.3, rx * 0.95);
+        abGrad.addColorStop(0, boss.hitFlash > 0 ? "#ffffff" : pal.primary);
+        abGrad.addColorStop(1, pal.secondary);
+        ctx.fillStyle = abGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, -ry * 0.32, rx * 0.78, ry * 0.68, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = pal.rim;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = pal.eye;
+        ctx.beginPath();
+        ctx.moveTo(-8, -ry * 0.52);
+        ctx.lineTo(8, -ry * 0.52);
+        ctx.lineTo(0, -ry * 0.32);
+        ctx.lineTo(8, -ry * 0.12);
+        ctx.lineTo(-8, -ry * 0.12);
+        ctx.lineTo(0, -ry * 0.32);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = pal.secondary;
+        ctx.beginPath();
+        ctx.ellipse(0, ry * 0.42, rx * 0.52, ry * 0.44, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = pal.rim;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+
+      function drawQueenBoss(pal, rx, ry, swing) {
+        ctx.strokeStyle = pal.rim;
+        ctx.lineWidth = 3.5;
+        for (let l = 0; l < 4; l++) {
+          const oy = ((l / 3) - 0.5) * ry * 1.1;
+          const wig = swing * (l % 2 === 0 ? 1 : -1);
+          ctx.beginPath();
+          ctx.moveTo(-rx * 0.65, oy);
+          ctx.lineTo(-rx * 1.25, oy + wig * 15);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(rx * 0.65, oy);
+          ctx.lineTo(rx * 1.25, oy - wig * 15);
+          ctx.stroke();
+        }
+
+        const grad = ctx.createRadialGradient(-rx * 0.2, -ry * 0.25, rx * 0.12, 0, 0, rx * 1.2);
+        grad.addColorStop(0, boss.hitFlash > 0 ? "#ffffff" : pal.primary);
+        grad.addColorStop(1, pal.secondary);
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = pal.rim;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
       }
 
       function drawBoss() {
@@ -2016,63 +2569,133 @@
         const rx = boss.width * 0.46;
         const ry = boss.height * 0.48;
         const swing = Math.sin(boss.pulsePhase * 2) * 0.22;
+        const pal = boss.palette;
 
         ctx.save();
         ctx.translate(cx, cy);
 
-        ctx.shadowColor = "#f43f5e";
+        ctx.shadowColor = pal.primary;
         ctx.shadowBlur = boss.hitFlash > 0 ? 28 : 18;
 
-        ctx.strokeStyle = "#fb7185";
-        ctx.lineWidth = 3.2;
+        if (boss.archetype === "scorpion_boss") {
+          drawScorpionBoss(pal, rx, ry, swing);
+        } else if (boss.archetype === "widow_boss") {
+          drawWidowBoss(pal, rx, ry, swing);
+        } else {
+          drawQueenBoss(pal, rx, ry, swing);
+        }
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = pal.eye;
+        ctx.beginPath();
+        ctx.arc(-rx * 0.28, ry * 0.44, 4.5, 0, Math.PI * 2);
+        ctx.arc(rx * 0.28, ry * 0.44, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (!boss.entering) {
+          const barW = 240;
+          const barH = 8;
+          const bx = -barW / 2;
+          const by = -cy + 14;
+          const hpRatio = Math.max(0, boss.hp / boss.maxHp);
+
+          ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+          ctx.fillRect(bx, by, barW, barH);
+          ctx.fillStyle = pal.primary;
+          ctx.fillRect(bx, by, barW * hpRatio, barH);
+          ctx.strokeStyle = pal.rim;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(bx, by, barW, barH);
+        }
+
+        ctx.restore();
+      }
+
+      function drawMiniSpiderBullet(eb) {
+        const r = eb.radius;
+        const swing = Math.sin(eb.legPhase || 0) * 0.35;
+        const angle = Math.atan2(eb.vy, eb.vx) - Math.PI / 2;
+        const rim = eb.rim || "#f5d0fe";
+        const secondary = eb.secondary || "#6b21a8";
+        const eye = eb.eye || "#f43f5e";
+
+        ctx.save();
+        ctx.translate(eb.x, eb.y);
+        ctx.rotate(angle);
+
+        ctx.shadowColor = eb.color;
+        ctx.shadowBlur = 8;
+
+        ctx.strokeStyle = rim;
+        ctx.lineWidth = 1.25;
+        ctx.lineCap = "round";
         for (let l = 0; l < 4; l++) {
-          const oy = ((l / 3) - 0.5) * ry * 1.1;
-          const wig = swing * (l % 2 === 0 ? 1 : -1);
+          const oy = ((l / 3) - 0.5) * r * 1.15;
+          const wig = swing * (l % 2 === 0 ? 1 : -1) * 2.6;
+
           ctx.beginPath();
-          ctx.moveTo(-rx * 0.65, oy);
-          ctx.lineTo(-rx * 1.25, oy + wig * 14);
+          ctx.moveTo(-r * 0.55, oy);
+          ctx.lineTo(-r * 1.22, oy - 1.2 + wig * 0.5);
+          ctx.lineTo(-r * 1.48, oy + 1.6 + wig);
           ctx.stroke();
 
           ctx.beginPath();
-          ctx.moveTo(rx * 0.65, oy);
-          ctx.lineTo(rx * 1.25, oy - wig * 14);
+          ctx.moveTo(r * 0.55, oy);
+          ctx.lineTo(r * 1.22, oy - 1.2 - wig * 0.5);
+          ctx.lineTo(r * 1.48, oy + 1.6 - wig);
           ctx.stroke();
         }
 
-        const grad = ctx.createRadialGradient(-rx * 0.2, -ry * 0.25, rx * 0.12, 0, 0, rx * 1.2);
-        grad.addColorStop(0, boss.hitFlash > 0 ? "#ffffff" : "#f43f5e");
-        grad.addColorStop(1, "#881337");
-
+        const grad = ctx.createRadialGradient(-r * 0.2, -r * 0.35, r * 0.1, 0, -r * 0.2, r * 0.95);
+        grad.addColorStop(0, eb.color);
+        grad.addColorStop(1, secondary);
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.arc(0, -r * 0.18, r * 0.72, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.shadowBlur = 0;
-        ctx.strokeStyle = "#fda4af";
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = rim;
+        ctx.lineWidth = 1;
         ctx.stroke();
 
-        ctx.fillStyle = "#fde047";
+        ctx.fillStyle = eye;
         ctx.beginPath();
-        ctx.arc(-rx * 0.32, ry * 0.44, 4.5, 0, Math.PI * 2);
-        ctx.arc(rx * 0.32, ry * 0.44, 4.5, 0, Math.PI * 2);
+        ctx.arc(0, -r * 0.2, r * 0.26, 0, Math.PI * 2);
         ctx.fill();
 
-        const barW = 240;
-        const barH = 8;
-        const bx = -barW / 2;
-        const by = -cy + 14;
-        const hpRatio = Math.max(0, boss.hp / boss.maxHp);
+        ctx.fillStyle = secondary;
+        ctx.beginPath();
+        ctx.arc(0, r * 0.45, r * 0.42, 0, Math.PI * 2);
+        ctx.fill();
 
-        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-        ctx.fillRect(bx, by, barW, barH);
-        ctx.fillStyle = "#f43f5e";
-        ctx.fillRect(bx, by, barW * hpRatio, barH);
-        ctx.strokeStyle = "rgba(253, 164, 175, 0.45)";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(bx, by, barW, barH);
+        ctx.fillStyle = eye;
+        ctx.beginPath();
+        ctx.arc(-r * 0.22, r * 0.55, 1.15, 0, Math.PI * 2);
+        ctx.arc(r * 0.22, r * 0.55, 1.15, 0, Math.PI * 2);
+        ctx.fill();
 
+        ctx.restore();
+      }
+
+      function drawEnemyBullet(eb) {
+        if (eb.kind === "mini_spider") {
+          drawMiniSpiderBullet(eb);
+          return;
+        }
+        ctx.save();
+        ctx.translate(eb.x, eb.y);
+        ctx.shadowColor = eb.color;
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = eb.color;
+        ctx.beginPath();
+        ctx.arc(0, 0, eb.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = eb.core || "#ffffff";
+        ctx.beginPath();
+        ctx.arc(0, 0, eb.radius * 0.45, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
 
@@ -2636,6 +3259,10 @@
           drawBioStingerBullet(bl);
         }
 
+        for (const eb of enemyBullets) {
+          drawEnemyBullet(eb);
+        }
+
         for (const o of orbs) {
           drawOrb(o);
         }
@@ -2781,6 +3408,7 @@
 
       function updatePointerX(clientX) {
         const rect = DOM.canvas.getBoundingClientRect();
+        if (!rect.width) return;
         const scaleX = CONFIG.logicalWidth / rect.width;
         player.targetX = (clientX - rect.left) * scaleX;
       }
@@ -2835,7 +3463,6 @@
         DOM.soundBtn.textContent = AudioSystem.enabled ? "Som: Ligado" : "Som: Desligado";
       });
 
-      // Render inicial
       draw();
     })();
   </script>
