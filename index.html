@@ -663,7 +663,8 @@
       const keys = { left: false, right: false, fire: false };
       const padState = {
         axisX: 0,
-        prevButtons: []
+        prevButtons: [],
+        lastStartTriggerTime: 0
       };
       let overlayFocusIdx = 0;
       let lastTapTime = 0;
@@ -743,6 +744,7 @@
       }
 
       function pollGamepad(now) {
+        const ts = now || performance.now();
         const gp = getActiveGamepad();
         const wasConnected = state.gamepadConnected;
         state.gamepadConnected = Boolean(gp);
@@ -784,6 +786,7 @@
           return cur && !prev;
         };
 
+        const startJustPressed = justPressed(9) && (ts - padState.lastStartTriggerTime > 220);
         const overlayVisible = !DOM.overlay.classList.contains("hidden");
 
         if (overlayVisible) {
@@ -793,11 +796,13 @@
           if (navLeft) syncOverlayPadFocus(-1);
           if (navRight) syncOverlayPadFocus(1);
 
-          if (justPressed(9)) {
+          if (startJustPressed) {
+            padState.lastStartTriggerTime = ts;
+            if (DOM.startBtn.blur) DOM.startBtn.blur();
             if (state.running && state.paused) {
               togglePause(false);
             } else {
-              startOrRestartFromStartButton(now);
+              startOrRestartFromStartButton(ts);
             }
           } else if (justPressed(2) || (justPressed(0) && overlayFocusIdx === 1)) {
             activateFocusedOverlayButton();
@@ -828,7 +833,8 @@
             updateHud();
           }
 
-          if (justPressed(9)) {
+          if (startJustPressed) {
+            padState.lastStartTriggerTime = ts;
             togglePause(true);
           }
         }
@@ -2815,6 +2821,7 @@
       DOM.hudPauseBtn.addEventListener("click", () => togglePause());
 
       DOM.startBtn.addEventListener("click", () => {
+        if (DOM.startBtn.blur) DOM.startBtn.blur();
         if (state.paused) {
           togglePause(false);
         } else {
